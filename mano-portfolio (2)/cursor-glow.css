@@ -1,0 +1,82 @@
+/* ==========================================================================
+   cursor-glow.css — soft glow that follows the mouse.
+   Styles for the layer that cursor-glow.js creates. Nothing else in the site
+   depends on these rules.
+   ========================================================================== */
+
+/* Full-screen layer. Sits above the marble background (z-index -1, later in the
+   DOM) and below the text. Multiply darkens the light background; screen lightens
+   it in dark mode. Hidden until the first mouse move. */
+.cursor-glow-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+html[data-theme="dark"] .cursor-glow-layer { mix-blend-mode: screen; }
+
+/* Each track is moved by JS with transform. It sits at 0,0 and is positioned
+   by translate3d, so no layout happens while the glow moves. */
+.cg-track {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+/* The glow itself, centred on the track point. Hover scales it with transform. */
+.cg-glow {
+  position: absolute;
+  border-radius: 50%;
+  transition: transform 0.5s ease;
+}
+.cg-large {
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  filter: blur(6px);
+}
+.cg-small {
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  filter: blur(3px);
+}
+
+/* Two gradient layers per glow: the base, and a darker one that fades in over
+   links, buttons and cards. Only opacity changes, so the switch stays smooth. */
+.cg-base,
+.cg-strong {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: opacity 0.4s ease;
+}
+.cg-large .cg-base   { background: radial-gradient(circle, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0) 70%); }
+.cg-large .cg-strong { background: radial-gradient(circle, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 70%); opacity: 0; }
+.cg-small .cg-base   { background: radial-gradient(circle, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0) 70%); }
+.cg-small .cg-strong { background: radial-gradient(circle, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0) 70%); opacity: 0; }
+
+/* Hover over an interactive element: grow to 1.5x and darken. */
+html.cg-hover .cg-glow { transform: scale(1.5); }
+html.cg-hover .cg-strong { opacity: 1; }
+
+/* Shown once the mouse has moved over the window; hidden when it leaves. */
+html.cg-on .cursor-glow-layer { opacity: 1; }
+
+/* Dark mode: soft white glow, lit with screen blending. */
+html[data-theme="dark"] .cg-large .cg-base   { background: radial-gradient(circle, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 70%); }
+html[data-theme="dark"] .cg-large .cg-strong { background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 70%); }
+html[data-theme="dark"] .cg-small .cg-base   { background: radial-gradient(circle, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 70%); }
+html[data-theme="dark"] .cg-small .cg-strong { background: radial-gradient(circle, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 70%); }
+
+/* Touch devices and reduced motion: the layer is never shown. */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-glow-layer { display: none; }
+}
